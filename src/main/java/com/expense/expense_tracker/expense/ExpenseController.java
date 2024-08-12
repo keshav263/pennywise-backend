@@ -50,4 +50,32 @@ public class ExpenseController {
         return ResponseEntity.ok(allExpenses);
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<?> editExpense(@PathVariable Long id, @RequestBody ExpenseRequest expenseRequest){
+        if (expenseRequest.getAmount() == null || expenseRequest.getAmount()<=0) {
+            return ResponseEntity.badRequest().header(HttpHeaders.CONTENT_TYPE,"application/json").body("{\"message\": \"Amount is missing.\"}");
+        }
+
+        if (expenseRequest.getCategory() == null) {
+            return ResponseEntity.badRequest().header(HttpHeaders.CONTENT_TYPE,"application/json").body("{\"message\": \"Category is missing.\"}");
+        }
+
+        if (expenseRequest.getDate() == null) {
+            return ResponseEntity.badRequest()
+                    .header(HttpHeaders.CONTENT_TYPE, "application/json")
+                    .body(Map.of("message", "Date is missing."));
+        }
+        Expense newExpense = expenseService.editExpense(id,expenseRequest);
+        return ResponseEntity.ok(newExpense);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteExpense(@PathVariable Long id){
+        if(id==null || id<=0){
+            return ResponseEntity.badRequest().header(HttpHeaders.CONTENT_TYPE,"application/json").body("{\"message\": \"Id is missing.\"}");
+        }
+        expenseService.deleteExpense(id);
+        return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE,"application/json").body("{\"message\": \"Expense deleted successfully.\"}");
+    }
+
 }

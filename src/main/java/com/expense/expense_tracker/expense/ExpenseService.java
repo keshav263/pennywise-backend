@@ -2,6 +2,7 @@ package com.expense.expense_tracker.expense;
 
 import com.expense.expense_tracker.user.User;
 import com.expense.expense_tracker.user.UserRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -25,6 +26,14 @@ public class ExpenseService {
                 .build());
     }
 
+    public Expense editExpense(Long id, ExpenseRequest expenseRequest){
+        Expense expense= expenseRepository.findById(id).orElseThrow(()-> new RuntimeException("Expense not found"));
+        expense.setAmount(expenseRequest.getAmount());
+        expense.setDate(expenseRequest.getDate());
+        expense.setCategory(expenseRequest.getCategory());
+        return expenseRepository.save(expense);
+    }
+
     public List<ExpenseResponse> getAllExpenses(){
         return expenseRepository.findAll().stream()
                 .map(expense -> new ExpenseResponse(
@@ -35,6 +44,12 @@ public class ExpenseService {
                         expense.getUser().getId()
                 ))
                 .toList();
+    }
+
+    @Transactional
+    public void deleteExpense(Long id){
+        Expense expense = expenseRepository.findById(id).orElseThrow(()->new RuntimeException("Id not found"));
+        expenseRepository.delete(expense);
     }
 
 
