@@ -1,6 +1,20 @@
 package com.expense.expense_tracker.expense;
 
+import com.expense.expense_tracker.user.User;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface ExpenseRepository extends JpaRepository<Expense,Long> {
+    @Query("Select SUM(i.amount) from Expense i where i.user=:user AND i.accountType='CASH' ")
+    Long getTotalExpenseByCash(@Param("user") User user);
+
+    @Query("Select SUM(i.amount) from Expense i where i.user=:user AND i.accountType='CARD' ")
+    Long getTotalExpenseByCard(@Param("user") User user);
+
+    @Query("Select SUM(i.amount) from Expense i where i.user=:user AND i.accountType='ACCOUNTS' ")
+    Long getTotalExpenseByAccount(@Param("user") User user);
+
+    @Query("Select SUM(i.amount) from Expense i where i.user=:user")
+    Long getTotalExpense(@Param("user") User user);
 }

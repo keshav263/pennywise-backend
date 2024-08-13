@@ -4,6 +4,9 @@ import com.expense.expense_tracker.user.User;
 import com.expense.expense_tracker.user.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -22,6 +25,7 @@ public class ExpenseService {
                 .amount(expenseRequest.getAmount())
                 .date(expenseRequest.getDate())
                 .category(expenseRequest.getCategory())
+                .accountType(expenseRequest.getAccountType())
                 .user(user)
                 .build());
     }
@@ -31,6 +35,7 @@ public class ExpenseService {
         expense.setAmount(expenseRequest.getAmount());
         expense.setDate(expenseRequest.getDate());
         expense.setCategory(expenseRequest.getCategory());
+        expense.setAccountType(expenseRequest.getAccountType());
         return expenseRepository.save(expense);
     }
 
@@ -39,6 +44,7 @@ public class ExpenseService {
                 .map(expense -> new ExpenseResponse(
                         expense.getId(),
                         expense.getCategory(),
+                        expense.getAccountType(),
                         expense.getAmount(),
                         expense.getDate(),
                         expense.getUser().getId()
@@ -50,6 +56,34 @@ public class ExpenseService {
     public void deleteExpense(Long id){
         Expense expense = expenseRepository.findById(id).orElseThrow(()->new RuntimeException("Id not found"));
         expenseRepository.delete(expense);
+    }
+
+    public Long getTotalExpense(){
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        User user=userRepository.findByEmail(userDetails.getUsername()).orElseThrow(()->new RuntimeException("User not found"));
+        return expenseRepository.getTotalExpense(user);
+    }
+
+    public Long getTotalExpenseCash(){
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        User user=userRepository.findByEmail(userDetails.getUsername()).orElseThrow(()->new RuntimeException("User not found"));
+        return expenseRepository.getTotalExpenseByCash(user);
+    }
+
+    public Long getTotalExpenseCard(){
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        User user=userRepository.findByEmail(userDetails.getUsername()).orElseThrow(()->new RuntimeException("User not found"));
+        return expenseRepository.getTotalExpenseByCard(user);
+    }
+
+    public Long getTotalExpenseAccount(){
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        User user=userRepository.findByEmail(userDetails.getUsername()).orElseThrow(()->new RuntimeException("User not found"));
+        return expenseRepository.getTotalExpenseByAccount(user);
     }
 
 
