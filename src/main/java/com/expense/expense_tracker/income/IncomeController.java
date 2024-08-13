@@ -5,7 +5,9 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/income")
@@ -57,8 +59,43 @@ public class IncomeController {
     }
 
     @DeleteMapping("{id}")
-    public ResponseEntity<?> editIncome(@PathVariable Long id){
+    public ResponseEntity<?> deleteIncome(@PathVariable Long id){
         incomeService.deleteIncome(id);
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE,"application/json").body("{\"message\": \"Income deleted successfully.\"}");
+    }
+
+    @GetMapping("/totals")
+    public ResponseEntity<?> totalIncome(){
+        Long income=incomeService.getTotalIncome();
+        Map<String, Long> response = new HashMap<>();
+        response.put("totalIncome", income);
+        return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE,"application/json").body(response);
+
+    }
+
+    @GetMapping("/totals-cash")
+    public ResponseEntity<?> totalIncomeByCash(){
+        Long income=incomeService.getTotalIncomeCash();
+        Map<String, Long> response = new HashMap<>();
+        response.put("totalIncome", income);
+        return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE,"application/json").body(response);
+
+    }
+
+    @GetMapping("/totals-card")
+    public ResponseEntity<?> totalIncomeByCard(){
+        Long income=incomeService.getTotalIncomeCard();
+        Map<String, Long> response = new HashMap<>();
+        response.put("totalIncome", income);
+        return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE,"application/json").body(response);
+
+    }
+
+    @GetMapping("/totals-account")
+    public ResponseEntity<?> totalIncomeByAccount(){
+        Long income=incomeService.getTotalIncomeAccount();
+        Map<String, Long> response = new HashMap<>();
+        response.put("totalIncome", income);
+        return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE,"application/json").body(response);
     }
 }
