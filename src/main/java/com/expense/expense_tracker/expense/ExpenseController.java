@@ -122,4 +122,12 @@ public class ExpenseController {
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE,"application/json").body(response);
     }
 
+    @PostMapping("/get-all-expenses-in-range")
+    public ResponseEntity<?> getAllExpensesInRange(@RequestBody ExpenseRangeRequest expenseRangeRequest){
+        List<ExpenseResponse> allExpenseResponses=expenseService.getAllExpenseInRange(expenseRangeRequest.getStartDate(),expenseRangeRequest.getEndDate());
+        Map<String, List<ExpenseResponse>> response = new HashMap<>();
+        response.put("allExpenses", allExpenseResponses);
+        return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE,"application/json").body(response);
+    }
+
 }

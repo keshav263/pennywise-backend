@@ -1,5 +1,6 @@
 package com.expense.expense_tracker.expense;
 
+import com.expense.expense_tracker.income.Income;
 import com.expense.expense_tracker.user.User;
 import com.expense.expense_tracker.user.UserRepository;
 import jakarta.transaction.Transactional;
@@ -9,6 +10,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -84,6 +87,23 @@ public class ExpenseService {
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         User user=userRepository.findByEmail(userDetails.getUsername()).orElseThrow(()->new RuntimeException("User not found"));
         return expenseRepository.getTotalExpenseByAccount(user);
+    }
+
+    public List<ExpenseResponse> getAllExpenseInRange(Date startDate, Date endDate){
+        Authentication authentication=SecurityContextHolder.getContext().getAuthentication();
+        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        User user=userRepository.findByEmail(userDetails.getUsername()).orElseThrow(()->new RuntimeException("User not found"));
+        List<Expense> allResponses= expenseRepository.getExpensesInRange(user,startDate,endDate);
+        return allResponses.stream()
+                .map(expense -> new ExpenseResponse(
+                        expense.getId(),
+                        expense.getCategory(),
+                        expense.getAccountType(),
+                        expense.getAmount(),
+                        expense.getDate(),
+                        expense.getUser().getId()
+                ))
+                .toList();
     }
 
 

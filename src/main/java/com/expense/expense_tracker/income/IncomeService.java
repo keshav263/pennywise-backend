@@ -1,19 +1,17 @@
 package com.expense.expense_tracker.income;
 
 
-import com.expense.expense_tracker.expense.Expense;
-import com.expense.expense_tracker.expense.ExpenseResponse;
 import com.expense.expense_tracker.user.User;
 import com.expense.expense_tracker.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.util.Date;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -98,6 +96,24 @@ public class IncomeService {
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         User user=userRepository.findByEmail(userDetails.getUsername()).orElseThrow(()->new RuntimeException("User not found"));
         return incomeRepository.getTotalIncomeByAccount(user);
+    }
+
+    public List<IncomeResponse> getAllIncomeInRange(Date startDate, Date endDate){
+        Authentication authentication=SecurityContextHolder.getContext().getAuthentication();
+        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        User user=userRepository.findByEmail(userDetails.getUsername()).orElseThrow(()->new RuntimeException("User not found"));
+        List<Income> incomes = incomeRepository.getIncomeInRange(user,startDate,endDate);
+        return incomes.stream()
+                .map(income -> new IncomeResponse(
+                        income.getId(),
+                        income.getAmount(),
+                        income.getCategory(),
+                        income.getDate(),
+                        income.getNotes(),
+                        income.getAccountType(),
+                        income.getUser().getId()
+                ))
+                .toList();
     }
 
 }

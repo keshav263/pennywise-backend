@@ -1,5 +1,7 @@
 package com.expense.expense_tracker.income;
 
+import com.expense.expense_tracker.expense.ExpenseRangeRequest;
+import com.expense.expense_tracker.expense.ExpenseResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
@@ -96,6 +98,14 @@ public class IncomeController {
         Long income=incomeService.getTotalIncomeAccount();
         Map<String, Long> response = new HashMap<>();
         response.put("totalIncome", income);
+        return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE,"application/json").body(response);
+    }
+
+    @PostMapping("/get-all-incomes-in-range")
+    public ResponseEntity<?> getAllExpensesInRange(@RequestBody IncomeRangeRequest incomeRangeRequest){
+        List<IncomeResponse> allIncomeResponses=incomeService.getAllIncomeInRange(incomeRangeRequest.getStartDate(),incomeRangeRequest.getEndDate());
+        Map<String, List<IncomeResponse>> response = new HashMap<>();
+        response.put("allIncomes", allIncomeResponses);
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE,"application/json").body(response);
     }
 }
