@@ -1,0 +1,25 @@
+package com.expense.expense_tracker.user;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+@RestController
+@RequestMapping("/api/v1/user")
+@RequiredArgsConstructor
+public class UserController {
+
+    private final UserService userService;
+
+    @PostMapping("/upload")
+    public ResponseEntity<String> uploadDisplayPicture(@RequestParam("file") MultipartFile file){
+        try {
+            String imageUrl = userService.uploadDisplayPicture(file);
+            return ResponseEntity.ok("File uploaded successfully: " + imageUrl);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to upload file: " + e.getMessage());
+        }
+    }
+}
