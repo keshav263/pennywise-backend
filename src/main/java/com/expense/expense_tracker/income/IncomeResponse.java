@@ -16,6 +16,6 @@ public class IncomeResponse {
     private String category;
     private Date date;
     private String notes;
-    private AccountType accountType;
+    private String account;
     private Long userId;
 }

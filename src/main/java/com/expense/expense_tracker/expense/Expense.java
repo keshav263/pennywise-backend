@@ -3,6 +3,7 @@ package com.expense.expense_tracker.expense;
 import com.expense.expense_tracker.category.Category;
 import com.expense.expense_tracker.contants.AccountType;
 import com.expense.expense_tracker.user.User;
+import com.expense.expense_tracker.user.account.Account;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -35,9 +36,10 @@ public class Expense {
     @Temporal(TemporalType.TIMESTAMP)
     private Date date;
 
-    @Column(nullable = false)
-    @Enumerated(EnumType.STRING)
-    private AccountType accountType;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "account_id",nullable = false)
+    @JsonIgnore
+    private Account account;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)

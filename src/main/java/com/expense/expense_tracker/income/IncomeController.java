@@ -38,7 +38,7 @@ public class IncomeController {
                     .body("{\"message\": \"Date is missing.\"}");
         }
 
-        if (incomeRequest.getAccountType() == null) {
+        if (incomeRequest.getAccountId() == null) {
             return ResponseEntity.badRequest()
                     .header(HttpHeaders.CONTENT_TYPE, "application/json")
                     .body("{\"message\": \"Account type is missing.\"}");
@@ -75,27 +75,10 @@ public class IncomeController {
 
     }
 
-    @GetMapping("/totals-cash")
-    public ResponseEntity<?> totalIncomeByCash(){
-        Long income=incomeService.getTotalIncomeCash();
-        Map<String, Long> response = new HashMap<>();
-        response.put("totalIncome", income);
-        return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE,"application/json").body(response);
 
-    }
-
-    @GetMapping("/totals-card")
-    public ResponseEntity<?> totalIncomeByCard(){
-        Long income=incomeService.getTotalIncomeCard();
-        Map<String, Long> response = new HashMap<>();
-        response.put("totalIncome", income);
-        return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE,"application/json").body(response);
-
-    }
-
-    @GetMapping("/totals-account")
-    public ResponseEntity<?> totalIncomeByAccount(){
-        Long income=incomeService.getTotalIncomeAccount();
+    @GetMapping("/totals-account/{id}")
+    public ResponseEntity<?> totalIncomeByAccount(@PathVariable Long id){
+        Long income=incomeService.getTotalIncomeAccount(id);
         Map<String, Long> response = new HashMap<>();
         response.put("totalIncome", income);
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE,"application/json").body(response);

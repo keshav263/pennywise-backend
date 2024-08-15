@@ -12,5 +12,5 @@ public class IncomeRequest {
     private Long categoryId;
     private Date date;
     private String notes;
-    private AccountType accountType;
+    private Long accountId;
 }

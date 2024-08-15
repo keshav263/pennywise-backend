@@ -25,7 +25,7 @@ public class ExpenseController {
             return ResponseEntity.badRequest().header(HttpHeaders.CONTENT_TYPE,"application/json").body("{\"message\": \"Category is missing.\"}");
         }
 
-        if (expenseRequest.getAccountType() == null) {
+        if (expenseRequest.getAccountId() == null) {
             return ResponseEntity.badRequest().header(HttpHeaders.CONTENT_TYPE,"application/json").body("{\"message\": \"Account type is missing.\"}");
         }
 
@@ -65,7 +65,7 @@ public class ExpenseController {
             return ResponseEntity.badRequest().header(HttpHeaders.CONTENT_TYPE,"application/json").body("{\"message\": \"Category is missing.\"}");
         }
 
-        if (expenseRequest.getAccountType() == null) {
+        if (expenseRequest.getAccountId() == null) {
             return ResponseEntity.badRequest().header(HttpHeaders.CONTENT_TYPE,"application/json").body("{\"message\": \"Account type is missing.\"}");
         }
 
@@ -88,7 +88,7 @@ public class ExpenseController {
     }
 
     @GetMapping("/totals")
-    public ResponseEntity<?> totalIncome(){
+    public ResponseEntity<?> totalExpense(){
         Long expense=expenseService.getTotalExpense();
         Map<String, Long> response = new HashMap<>();
         response.put("totalExpense", expense);
@@ -96,27 +96,9 @@ public class ExpenseController {
 
     }
 
-    @GetMapping("/totals-cash")
-    public ResponseEntity<?> totalIncomeByCash(){
-        Long expense=expenseService.getTotalExpenseCash();
-        Map<String, Long> response = new HashMap<>();
-        response.put("totalExpense", expense);
-        return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE,"application/json").body(response);
-
-    }
-
-    @GetMapping("/totals-card")
-    public ResponseEntity<?> totalIncomeByCard(){
-        Long expense=expenseService.getTotalExpenseCard();
-        Map<String, Long> response = new HashMap<>();
-        response.put("totalExpense", expense);
-        return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE,"application/json").body(response);
-
-    }
-
-    @GetMapping("/totals-account")
-    public ResponseEntity<?> totalIncomeByAccount(){
-        Long expense=expenseService.getTotalExpenseAccount();
+    @PostMapping("/totals-account/{id}")
+    public ResponseEntity<?> totalExpenseByAccount(@PathVariable Long id){
+        Long expense=expenseService.getTotalExpenseAccount(id);
         Map<String, Long> response = new HashMap<>();
         response.put("totalExpense", expense);
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE,"application/json").body(response);

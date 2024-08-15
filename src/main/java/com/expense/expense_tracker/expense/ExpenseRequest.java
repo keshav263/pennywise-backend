@@ -9,7 +9,7 @@ import java.util.Date;
 public class ExpenseRequest {
     private Long amount;
     private Long categoryId;
-    private AccountType accountType;
+    private Long accountId;
     private Date date;
     private Long userId;
 }

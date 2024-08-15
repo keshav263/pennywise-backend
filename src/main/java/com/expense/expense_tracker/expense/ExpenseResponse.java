@@ -14,7 +14,7 @@ import java.util.Date;
 public class ExpenseResponse {
     private Long id;
     private String category;
-    private AccountType accountType;
+    private String account;
     private Long amount;
     private Date date;
     private Long userId; // Or any other field you want to include

@@ -5,6 +5,8 @@ import com.expense.expense_tracker.category.CategoryRepository;
 import com.expense.expense_tracker.income.Income;
 import com.expense.expense_tracker.user.User;
 import com.expense.expense_tracker.user.UserRepository;
+import com.expense.expense_tracker.user.account.Account;
+import com.expense.expense_tracker.user.account.AccountRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
@@ -23,23 +25,29 @@ public class ExpenseService {
     private final ExpenseRepository expenseRepository;
     private final UserRepository userRepository;
     private final CategoryRepository categoryRepository;
+    private final AccountRepository accountRepository;
 
     public ExpenseResponse createExpense(ExpenseRequest expenseRequest){
         User user = userRepository.findById(expenseRequest.getUserId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
         Category category = categoryRepository.findById(expenseRequest.getCategoryId()).orElseThrow(()->new RuntimeException("Category not found"));
+        Account account = accountRepository.findById(expenseRequest.getAccountId())
+                .orElseThrow(() -> new RuntimeException("Account not found"));
         Expense expense= expenseRepository.save(Expense.builder()
                 .amount(expenseRequest.getAmount())
                 .date(expenseRequest.getDate())
                 .category(category)
-                .accountType(expenseRequest.getAccountType())
+                .account(account)
                 .user(user)
                 .build());
+
+        updateAccountBalance(account,expense.getAmount(),true);
+
 
         return new ExpenseResponse(
                 expense.getId(),
                 expense.getCategory().getName(), // Extract category name
-                expense.getAccountType(),
+                expense.getAccount().getName(),
                 expense.getAmount(),
                 expense.getDate(),
                 expense.getUser().getId()
@@ -49,15 +57,23 @@ public class ExpenseService {
     public ExpenseResponse editExpense(Long id, ExpenseRequest expenseRequest){
         Expense expense= expenseRepository.findById(id).orElseThrow(()-> new RuntimeException("Expense not found"));
         Category category = categoryRepository.findById(expenseRequest.getCategoryId()).orElseThrow(()->new RuntimeException("Category not found"));
+        Account oldAccount=expense.getAccount();
+        Account newAccount = accountRepository.findById(expenseRequest.getAccountId())
+                .orElseThrow(() -> new RuntimeException("Account not found"));
+
+        updateAccountBalance(oldAccount,expense.getAmount(),false);
+
         expense.setAmount(expenseRequest.getAmount());
         expense.setDate(expenseRequest.getDate());
         expense.setCategory(category);
-        expense.setAccountType(expenseRequest.getAccountType());
+        expense.setAccount(newAccount);
         Expense newExpense= expenseRepository.save(expense);
+
+        updateAccountBalance(newAccount,newExpense.getAmount(),true);
         return new ExpenseResponse(
                 newExpense.getId(),
                 newExpense.getCategory().getName(), // Extract category name
-                newExpense.getAccountType(),
+                newExpense.getAccount().getName(),
                 newExpense.getAmount(),
                 newExpense.getDate(),
                 newExpense.getUser().getId()
@@ -69,7 +85,7 @@ public class ExpenseService {
                 .map(expense -> new ExpenseResponse(
                         expense.getId(),
                         expense.getCategory().getName(),
-                        expense.getAccountType(),
+                        expense.getAccount().getName(),
                         expense.getAmount(),
                         expense.getDate(),
                         expense.getUser().getId()
@@ -80,6 +96,8 @@ public class ExpenseService {
     @Transactional
     public void deleteExpense(Long id){
         Expense expense = expenseRepository.findById(id).orElseThrow(()->new RuntimeException("Id not found"));
+        Account account=expense.getAccount();
+        updateAccountBalance(account,expense.getAmount(),false);
         expenseRepository.delete(expense);
     }
 
@@ -90,25 +108,13 @@ public class ExpenseService {
         return expenseRepository.getTotalExpense(user);
     }
 
-    public Long getTotalExpenseCash(){
+    public Long getTotalExpenseAccount(Long accountId){
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         User user=userRepository.findByEmail(userDetails.getUsername()).orElseThrow(()->new RuntimeException("User not found"));
-        return expenseRepository.getTotalExpenseByCash(user);
-    }
-
-    public Long getTotalExpenseCard(){
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-        User user=userRepository.findByEmail(userDetails.getUsername()).orElseThrow(()->new RuntimeException("User not found"));
-        return expenseRepository.getTotalExpenseByCard(user);
-    }
-
-    public Long getTotalExpenseAccount(){
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-        User user=userRepository.findByEmail(userDetails.getUsername()).orElseThrow(()->new RuntimeException("User not found"));
-        return expenseRepository.getTotalExpenseByAccount(user);
+        Account account = accountRepository.findById(accountId)
+                .orElseThrow(() -> new RuntimeException("Account not found"));
+        return expenseRepository.getTotalExpenseByAccount(user,account);
     }
 
     public List<ExpenseResponse> getAllExpenseInRange(Date startDate, Date endDate){
@@ -120,12 +126,21 @@ public class ExpenseService {
                 .map(expense -> new ExpenseResponse(
                         expense.getId(),
                         expense.getCategory().getName(),
-                        expense.getAccountType(),
+                        expense.getAccount().getName(),
                         expense.getAmount(),
                         expense.getDate(),
                         expense.getUser().getId()
                 ))
                 .toList();
+    }
+
+
+    private void updateAccountBalance(Account account, Long amount, boolean isAdding) {
+        Long newBalance = isAdding
+                ? account.getBalance() - amount
+                : account.getBalance() + amount;
+        account.setBalance(newBalance);
+        accountRepository.save(account);
     }
 
 

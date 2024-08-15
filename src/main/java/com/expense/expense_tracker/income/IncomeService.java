@@ -5,6 +5,8 @@ import com.expense.expense_tracker.category.Category;
 import com.expense.expense_tracker.category.CategoryRepository;
 import com.expense.expense_tracker.user.User;
 import com.expense.expense_tracker.user.UserRepository;
+import com.expense.expense_tracker.user.account.Account;
+import com.expense.expense_tracker.user.account.AccountRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -21,40 +23,55 @@ public class IncomeService {
     private final IncomeRepository incomeRepository;
     private final UserRepository userRepository;
     private final CategoryRepository categoryRepository;
+    private final AccountRepository accountRepository;
 
     public IncomeResponse createIncome(IncomeRequest incomeRequest){
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         User user=userRepository.findByEmail(userDetails.getUsername()).orElseThrow(()->new RuntimeException("User not found"));
         Category category = categoryRepository.findById(incomeRequest.getCategoryId()).orElseThrow(()->new RuntimeException("Category not found"));
+        Account account = accountRepository.findById(incomeRequest.getAccountId())
+                .orElseThrow(() -> new RuntimeException("Account not found"));
         Income income= incomeRepository
                 .save(Income.builder()
                         .amount(incomeRequest.getAmount())
                         .user(user)
                         .notes(incomeRequest.getNotes())
                         .date(incomeRequest.getDate())
-                        .accountType(incomeRequest.getAccountType())
+                        .account(account)
                         .category(category).build()
                 );
 
-        return IncomeResponse.builder().id(income.getId()).amount(income.getAmount()).category(income.getCategory().getName()).date(income.getDate()).notes(income.getNotes()).accountType(income.getAccountType()).userId(income.getUser().getId()).build();
+        updateAccountBalance(account, incomeRequest.getAmount(), true);
+
+        return IncomeResponse.builder().id(income.getId()).amount(income.getAmount()).category(income.getCategory().getName()).date(income.getDate()).notes(income.getNotes()).account(income.getAccount().getName()).userId(income.getUser().getId()).build();
     }
 
 
     public IncomeResponse editIncome(IncomeRequest incomeRequest,Long id){
         Income income=incomeRepository.findById(id).orElseThrow(()->new RuntimeException("Income not found"));
         Category category = categoryRepository.findById(incomeRequest.getCategoryId()).orElseThrow(()->new RuntimeException("Category not found"));
+
+        Account oldAccount = income.getAccount();
+        Account newAccount = accountRepository.findById(incomeRequest.getAccountId())
+                .orElseThrow(() -> new RuntimeException("New account not found"));
+
+
+        updateAccountBalance(oldAccount, income.getAmount(), false);
         income.setCategory(category);
-        income.setAccountType(incomeRequest.getAccountType());
+        income.setAccount(newAccount);
         income.setAmount(incomeRequest.getAmount());
         income.setDate(incomeRequest.getDate());
         income.setNotes(incomeRequest.getNotes());
         Income newIncome = incomeRepository.save(income);
-        return IncomeResponse.builder().id(newIncome.getId()).amount(newIncome.getAmount()).category(newIncome.getCategory().getName()).date(newIncome.getDate()).notes(newIncome.getNotes()).accountType(newIncome.getAccountType()).userId(newIncome.getUser().getId()).build();
+
+        updateAccountBalance(newAccount,income.getAmount(),true);
+        return IncomeResponse.builder().id(newIncome.getId()).amount(newIncome.getAmount()).category(newIncome.getCategory().getName()).date(newIncome.getDate()).notes(newIncome.getNotes()).account(newIncome.getAccount().getName()).userId(newIncome.getUser().getId()).build();
     }
 
     public void deleteIncome(Long id){
         Income income=incomeRepository.findById(id).orElseThrow(()->new RuntimeException("Income not found"));
+        updateAccountBalance(income.getAccount(),income.getAmount(),false);
         incomeRepository.delete(income);
     }
 
@@ -68,7 +85,7 @@ public class IncomeService {
                         income.getCategory().getName(),
                         income.getDate(),
                         income.getNotes(),
-                        income.getAccountType(),
+                        income.getAccount().getName(),
                         income.getUser().getId()
                 ))
                 .toList();
@@ -82,25 +99,13 @@ public class IncomeService {
         return incomeRepository.getTotalIncome(user);
     }
 
-    public Long getTotalIncomeCash(){
+    public Long getTotalIncomeAccount(Long accountId){
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         User user=userRepository.findByEmail(userDetails.getUsername()).orElseThrow(()->new RuntimeException("User not found"));
-        return incomeRepository.getTotalIncomeByCash(user);
-    }
-
-    public Long getTotalIncomeCard(){
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-        User user=userRepository.findByEmail(userDetails.getUsername()).orElseThrow(()->new RuntimeException("User not found"));
-        return incomeRepository.getTotalIncomeByCard(user);
-    }
-
-    public Long getTotalIncomeAccount(){
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-        User user=userRepository.findByEmail(userDetails.getUsername()).orElseThrow(()->new RuntimeException("User not found"));
-        return incomeRepository.getTotalIncomeByAccount(user);
+        Account account = accountRepository.findById(accountId)
+                .orElseThrow(() -> new RuntimeException("Account not found"));
+        return incomeRepository.getTotalIncomeByAccount(user,account);
     }
 
     public List<IncomeResponse> getAllIncomeInRange(Date startDate, Date endDate){
@@ -115,10 +120,19 @@ public class IncomeService {
                         income.getCategory().getName(),
                         income.getDate(),
                         income.getNotes(),
-                        income.getAccountType(),
+                        income.getAccount().getName(),
                         income.getUser().getId()
                 ))
                 .toList();
     }
+
+    private void updateAccountBalance(Account account, Long amount, boolean isAdding) {
+        Long newBalance = isAdding
+                ? account.getBalance() + amount
+                : account.getBalance() - amount;
+        account.setBalance(newBalance);
+        accountRepository.save(account);
+    }
+
 
 }
