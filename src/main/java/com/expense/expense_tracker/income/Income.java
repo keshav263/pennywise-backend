@@ -1,5 +1,6 @@
 package com.expense.expense_tracker.income;
 
+import com.expense.expense_tracker.category.Category;
 import com.expense.expense_tracker.contants.AccountType;
 import com.expense.expense_tracker.user.User;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -26,9 +27,10 @@ public class Income {
     @Column(nullable = false)
     private Long amount;
 
-    @Column(nullable = false)
-    @Enumerated(EnumType.STRING)
-    private IncomeCategory category;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id",nullable = false)
+    @JsonIgnore
+    private Category category;
 
     @Column(nullable = false)
     @Temporal(TemporalType.TIMESTAMP)

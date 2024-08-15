@@ -26,7 +26,7 @@ public class IncomeController {
                     .body("{\"message\": \"Amount is missing or invalid.\"}");
         }
 
-        if (incomeRequest.getCategory() == null) {
+        if (incomeRequest.getCategoryId() == null) {
             return ResponseEntity.badRequest()
                     .header(HttpHeaders.CONTENT_TYPE, "application/json")
                     .body("{\"message\": \"Category is missing.\"}");
@@ -44,7 +44,7 @@ public class IncomeController {
                     .body("{\"message\": \"Account type is missing.\"}");
         }
 
-        Income newIncome = incomeService.createIncome(incomeRequest);
+        IncomeResponse newIncome = incomeService.createIncome(incomeRequest);
         return ResponseEntity.ok(newIncome);
     }
 
@@ -56,7 +56,7 @@ public class IncomeController {
 
     @PutMapping("{id}")
     public ResponseEntity<?> editIncome(@RequestBody IncomeRequest incomeRequest, @PathVariable Long id){
-        Income income=incomeService.editIncome(incomeRequest,id);
+        IncomeResponse income=incomeService.editIncome(incomeRequest,id);
         return ResponseEntity.ok(income);
     }
 
