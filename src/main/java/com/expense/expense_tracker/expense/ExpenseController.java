@@ -21,7 +21,7 @@ public class ExpenseController {
             return ResponseEntity.badRequest().header(HttpHeaders.CONTENT_TYPE,"application/json").body("{\"message\": \"Amount is missing.\"}");
         }
 
-        if (expenseRequest.getCategory() == null) {
+        if (expenseRequest.getCategoryId() == null) {
             return ResponseEntity.badRequest().header(HttpHeaders.CONTENT_TYPE,"application/json").body("{\"message\": \"Category is missing.\"}");
         }
 
@@ -43,7 +43,7 @@ public class ExpenseController {
         }
 
 
-        Expense newExpense = expenseService.createExpense(expenseRequest);
+        ExpenseResponse newExpense = expenseService.createExpense(expenseRequest);
         return ResponseEntity.ok(newExpense);
 
     }
@@ -61,7 +61,7 @@ public class ExpenseController {
             return ResponseEntity.badRequest().header(HttpHeaders.CONTENT_TYPE,"application/json").body("{\"message\": \"Amount is missing.\"}");
         }
 
-        if (expenseRequest.getCategory() == null) {
+        if (expenseRequest.getCategoryId() == null) {
             return ResponseEntity.badRequest().header(HttpHeaders.CONTENT_TYPE,"application/json").body("{\"message\": \"Category is missing.\"}");
         }
 
@@ -74,7 +74,7 @@ public class ExpenseController {
                     .header(HttpHeaders.CONTENT_TYPE, "application/json")
                     .body(Map.of("message", "Date is missing."));
         }
-        Expense newExpense = expenseService.editExpense(id,expenseRequest);
+        ExpenseResponse newExpense = expenseService.editExpense(id,expenseRequest);
         return ResponseEntity.ok(newExpense);
     }
 

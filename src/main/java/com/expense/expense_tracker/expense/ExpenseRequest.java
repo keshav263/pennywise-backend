@@ -8,7 +8,7 @@ import java.util.Date;
 @Data
 public class ExpenseRequest {
     private Long amount;
-    private Category category;
+    private Long categoryId;
     private AccountType accountType;
     private Date date;
     private Long userId;

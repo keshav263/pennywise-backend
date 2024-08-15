@@ -16,7 +16,7 @@ import java.util.Date;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "income")
+@Table(name = "incomes")
 
 public class Income {
     @Id
