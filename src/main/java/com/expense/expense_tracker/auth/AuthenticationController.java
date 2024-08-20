@@ -34,7 +34,14 @@ public class AuthenticationController {
             return ResponseEntity.badRequest().header(HttpHeaders.CONTENT_TYPE,"application/json").body("{\"message\": \"Last Name is missing.\"}");
         }
 
-        return ResponseEntity.ok(authenticationService.register(request));
+        AuthenticationResponse response = authenticationService.register(request);
+        if (response.getToken().isEmpty()) {
+            return ResponseEntity.badRequest()
+                    .header(HttpHeaders.CONTENT_TYPE, "application/json")
+                    .body(response);
+        }
+
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/login")
@@ -47,6 +54,14 @@ public class AuthenticationController {
         if (request.getPassword() == null || request.getPassword().isEmpty()) {
             return ResponseEntity.badRequest().header(HttpHeaders.CONTENT_TYPE,"application/json").body("{\"message\": \"Email or password is incorrect.\"}");
         }
-        return ResponseEntity.ok(authenticationService.authenticate(request));
+
+        AuthenticationResponse response = authenticationService.authenticate(request);
+        if (response.getToken().isEmpty()) {
+            return ResponseEntity.badRequest()
+                    .header(HttpHeaders.CONTENT_TYPE, "application/json")
+                    .body(response);
+        }
+
+        return ResponseEntity.ok(response);
     }
 }

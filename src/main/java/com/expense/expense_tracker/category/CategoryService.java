@@ -53,6 +53,7 @@ public class CategoryService {
                         category.getName(),
                         category.getIcon(),
                         category.getDescription(),
+                        category.getColor(),
                         category.getUser().getId()
                 ))
                 .toList();

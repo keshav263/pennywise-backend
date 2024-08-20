@@ -1,5 +1,6 @@
 package com.expense.expense_tracker.user;
 
+import com.expense.expense_tracker.config.JwtService;
 import com.google.auth.oauth2.ServiceAccountCredentials;
 import com.google.cloud.storage.*;
 import lombok.RequiredArgsConstructor;
@@ -14,24 +15,38 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Collections;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
 public class UserService {
     private final UserRepository userRepository;
     private final Storage storage;
+    private final JwtService jwtService;
     private final String bucketName = "pennywise-tracker";
     private final String credentialsPath = "/users/keshav/Documents/springboot/pennywise-service-account.json";// replace with your actual bucket name
 
-    public UserService(UserRepository userRepository) throws IOException {
+    public UserService(UserRepository userRepository, JwtService jwtService) throws IOException {
         this.userRepository = userRepository;
-//        this.storage = StorageOptions.newBuilder()
-//                .setCredentials(ServiceAccountCredentials.fromStream(new FileInputStream(credentialsPath)))
-//                .build()
-//                .getService();
+        this.jwtService = jwtService;
         this.storage = StorageOptions.getDefaultInstance().getService();
-        System.out.println("Successfully authenticated.");
+    }
 
+    public UserResponse getUserDetails(){
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        Optional<User> user = userRepository.findByEmail(userDetails.getUsername());
+
+        if (user.isEmpty()) {
+            return UserResponse.builder()
+                    .message("User not found")
+                    .success(false)
+                    .build();
+        }
+
+        User user1 = user.get();
+
+        return UserResponse.builder().success(true).message("User details fetched successfully").firstName(user1.getFirstName()).lastName(user1.getLastName()).email(user1.getEmail()).displayPicture(user1.getDisplayPicture()).build();
     }
 
     public String uploadDisplayPicture(MultipartFile file) throws IOException {

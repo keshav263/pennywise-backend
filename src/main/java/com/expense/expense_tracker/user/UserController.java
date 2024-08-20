@@ -1,6 +1,7 @@
 package com.expense.expense_tracker.user;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,6 +21,16 @@ public class UserController {
             return ResponseEntity.ok("File uploaded successfully: " + imageUrl);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to upload file: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/get-details")
+    public ResponseEntity<?> getUserDetails(){
+        UserResponse userResponse = userService.getUserDetails();
+        if(userResponse.getSuccess()){
+            return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE, "application/json").body(userResponse);
+        }else{
+            return ResponseEntity.badRequest().header(HttpHeaders.CONTENT_TYPE, "application/json").body(userResponse);
         }
     }
 }
