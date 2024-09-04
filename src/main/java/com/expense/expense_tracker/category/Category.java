@@ -3,6 +3,7 @@ package com.expense.expense_tracker.category;
 
 import com.expense.expense_tracker.contants.Type;
 import com.expense.expense_tracker.user.User;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -38,5 +39,6 @@ public class Category {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id",nullable = false)
+    @JsonIgnore
     private User user;
 }

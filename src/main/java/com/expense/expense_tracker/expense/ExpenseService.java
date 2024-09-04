@@ -28,8 +28,10 @@ public class ExpenseService {
     private final AccountRepository accountRepository;
 
     public ExpenseResponse createExpense(ExpenseRequest expenseRequest){
-        User user = userRepository.findById(expenseRequest.getUserId())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        User user=userRepository.findByEmail(userDetails.getUsername()).orElseThrow(()->new RuntimeException("User not found"));
+
         Category category = categoryRepository.findById(expenseRequest.getCategoryId()).orElseThrow(()->new RuntimeException("Category not found"));
         Account account = accountRepository.findById(expenseRequest.getAccountId())
                 .orElseThrow(() -> new RuntimeException("Account not found"));
@@ -45,9 +47,10 @@ public class ExpenseService {
 
 
         return new ExpenseResponse(
+                "EXPENSE",
                 expense.getId(),
-                expense.getCategory().getName(), // Extract category name
-                expense.getAccount().getName(),
+                expense.getCategory(), // Extract category name
+                expense.getAccount(),
                 expense.getAmount(),
                 expense.getDate(),
                 expense.getUser().getId()
@@ -71,9 +74,10 @@ public class ExpenseService {
 
         updateAccountBalance(newAccount,newExpense.getAmount(),true);
         return new ExpenseResponse(
+                "EXPENSE",
                 newExpense.getId(),
-                newExpense.getCategory().getName(), // Extract category name
-                newExpense.getAccount().getName(),
+                newExpense.getCategory(), // Extract category name
+                newExpense.getAccount(),
                 newExpense.getAmount(),
                 newExpense.getDate(),
                 newExpense.getUser().getId()
@@ -81,11 +85,12 @@ public class ExpenseService {
     }
 
     public List<ExpenseResponse> getAllExpenses(){
-        return expenseRepository.findAll().stream()
+        return expenseRepository.findAllExpensesWithAssociations().stream()
                 .map(expense -> new ExpenseResponse(
+                        "EXPENSE",
                         expense.getId(),
-                        expense.getCategory().getName(),
-                        expense.getAccount().getName(),
+                        expense.getCategory(),
+                        expense.getAccount(),
                         expense.getAmount(),
                         expense.getDate(),
                         expense.getUser().getId()
@@ -124,9 +129,10 @@ public class ExpenseService {
         List<Expense> allResponses= expenseRepository.getExpensesInRange(user,startDate,endDate);
         return allResponses.stream()
                 .map(expense -> new ExpenseResponse(
+                        "EXPENSE",
                         expense.getId(),
-                        expense.getCategory().getName(),
-                        expense.getAccount().getName(),
+                        expense.getCategory(),
+                        expense.getAccount(),
                         expense.getAmount(),
                         expense.getDate(),
                         expense.getUser().getId()

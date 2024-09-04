@@ -24,4 +24,7 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
     List<Expense> getExpensesInRange(@Param("user") User user,
                                      @Param("startDate") Date startDate,
                                      @Param("endDate") Date endDate);
+
+    @Query("SELECT e FROM Expense e JOIN FETCH e.category JOIN FETCH e.account JOIN FETCH e.user")
+    List<Expense> findAllExpensesWithAssociations();
 }

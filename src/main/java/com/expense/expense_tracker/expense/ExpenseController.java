@@ -35,13 +35,6 @@ public class ExpenseController {
                     .body(Map.of("message", "Date is missing."));
         }
 
-        // Validate user ID
-        if (expenseRequest.getUserId() == null) {
-            return ResponseEntity.badRequest()
-                    .header(HttpHeaders.CONTENT_TYPE, "application/json")
-                    .body(Map.of("message", "User ID is missing."));
-        }
-
 
         ExpenseResponse newExpense = expenseService.createExpense(expenseRequest);
         return ResponseEntity.ok(newExpense);

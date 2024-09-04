@@ -29,6 +29,7 @@ public class CategoryService {
                 .icon(categoryRequest.getIcon())
                 .type(categoryRequest.getType())
                 .name(categoryRequest.getName())
+                        .color(categoryRequest.getColor())
                 .description(categoryRequest.getDescription())
                 .user(user).build()
         );
@@ -37,6 +38,7 @@ public class CategoryService {
                 .id(category.getId())
                 .type(category.getType())
                 .name(category.getName())
+                .color(category.getColor())
                 .description(category.getDescription())
                 .icon(category.getIcon())
                 .userId(category.getUser().getId())
@@ -51,8 +53,8 @@ public class CategoryService {
                         category.getId(),
                         category.getType(),
                         category.getName(),
-                        category.getIcon(),
                         category.getDescription(),
+                        category.getIcon(),
                         category.getColor(),
                         category.getUser().getId()
                 ))
@@ -93,6 +95,7 @@ public class CategoryService {
         category.setType(categoryRequest.getType());
         category.setDescription(categoryRequest.getDescription());
         category.setIcon(categoryRequest.getIcon());
+        category.setColor(categoryRequest.getColor());
 
         Category updatedCategory = categoryRepository.save(category);
 
@@ -100,6 +103,7 @@ public class CategoryService {
                 .id(updatedCategory.getId())
                 .type(updatedCategory.getType())
                 .name(updatedCategory.getName())
+                .color(updatedCategory.getColor())
                 .description(updatedCategory.getDescription())
                 .icon(updatedCategory.getIcon())
                 .userId(updatedCategory.getUser().getId())
