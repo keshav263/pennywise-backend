@@ -28,9 +28,9 @@ public class Income {
     @Column(nullable = false)
     private Long amount;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "category_id",nullable = false)
-    @JsonIgnore
+//    @JsonIgnore
     private Category category;
 
     @Column(nullable = false)
@@ -40,8 +40,9 @@ public class Income {
     @Column
     private String notes;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "account_id")
+//    @JsonIgnore
     private Account account;
 
     @ManyToOne(fetch = FetchType.LAZY)

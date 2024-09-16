@@ -25,6 +25,10 @@ public interface IncomeRepository extends JpaRepository<Income,Long> {
                                      @Param("startDate") Date startDate,
                                      @Param("endDate") Date endDate);
 
+    @Query("SELECT e FROM Income e where e.user=user")
+    List<Income> findAllIncomesWithAssociationsByUser(@Param("user") User user);
+
+
 }
 
 

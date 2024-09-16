@@ -1,5 +1,6 @@
 package com.expense.expense_tracker.expense;
 
+import com.expense.expense_tracker.income.Income;
 import com.expense.expense_tracker.user.User;
 import com.expense.expense_tracker.user.account.Account;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -10,6 +11,8 @@ import java.util.Date;
 import java.util.List;
 
 public interface ExpenseRepository extends JpaRepository<Expense, Long> {
+
+    List<Expense> findByUser(User user);
 
     // Get total expense by a specific account
     @Query("SELECT SUM(e.amount) FROM Expense e WHERE e.user = :user AND e.account = :account")
@@ -25,6 +28,7 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
                                      @Param("startDate") Date startDate,
                                      @Param("endDate") Date endDate);
 
-    @Query("SELECT e FROM Expense e JOIN FETCH e.category JOIN FETCH e.account JOIN FETCH e.user")
-    List<Expense> findAllExpensesWithAssociations();
+    @Query("SELECT e FROM Expense e JOIN FETCH e.category JOIN FETCH e.account JOIN FETCH e.user u WHERE u.id = :userId")
+    List<Expense> findAllExpensesWithAssociationsByUser(@Param("userId") Long userId);
+
 }

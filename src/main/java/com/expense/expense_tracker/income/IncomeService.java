@@ -44,7 +44,7 @@ public class IncomeService {
 
         updateAccountBalance(account, incomeRequest.getAmount(), true);
 
-        return IncomeResponse.builder().id(income.getId()).amount(income.getAmount()).category(income.getCategory().getName()).date(income.getDate()).notes(income.getNotes()).account(income.getAccount().getName()).userId(income.getUser().getId()).build();
+        return IncomeResponse.builder().id(income.getId()).type("INCOME").amount(income.getAmount()).category(income.getCategory()).date(income.getDate()).notes(income.getNotes()).account(income.getAccount().getId()).build();
     }
 
 
@@ -58,6 +58,7 @@ public class IncomeService {
 
 
         updateAccountBalance(oldAccount, income.getAmount(), false);
+
         income.setCategory(category);
         income.setAccount(newAccount);
         income.setAmount(incomeRequest.getAmount());
@@ -66,7 +67,7 @@ public class IncomeService {
         Income newIncome = incomeRepository.save(income);
 
         updateAccountBalance(newAccount,income.getAmount(),true);
-        return IncomeResponse.builder().id(newIncome.getId()).amount(newIncome.getAmount()).category(newIncome.getCategory().getName()).date(newIncome.getDate()).notes(newIncome.getNotes()).account(newIncome.getAccount().getName()).userId(newIncome.getUser().getId()).build();
+        return IncomeResponse.builder().id(newIncome.getId()).type("INCOME").amount(newIncome.getAmount()).category(newIncome.getCategory()).date(newIncome.getDate()).notes(newIncome.getNotes()).account(newIncome.getAccount().getId()).build();
     }
 
     public void deleteIncome(Long id){
@@ -80,16 +81,15 @@ public class IncomeService {
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         User user=userRepository.findByEmail(userDetails.getUsername()).orElseThrow(()->new RuntimeException("User not found"));
         return incomeRepository.findByUser(user).stream().map(income -> new IncomeResponse(
+                "INCOME",
                         income.getId(),
                         income.getAmount(),
-                        income.getCategory().getName(),
+                        income.getCategory(),
                         income.getDate(),
                         income.getNotes(),
-                        income.getAccount().getName(),
-                        income.getUser().getId()
+                        income.getAccount().getId()
                 ))
                 .toList();
-
     }
 
     public Long getTotalIncome(){
@@ -115,13 +115,13 @@ public class IncomeService {
         List<Income> incomes = incomeRepository.getIncomeInRange(user,startDate,endDate);
         return incomes.stream()
                 .map(income -> new IncomeResponse(
+                        "INCOME",
                         income.getId(),
                         income.getAmount(),
-                        income.getCategory().getName(),
+                        income.getCategory(),
                         income.getDate(),
                         income.getNotes(),
-                        income.getAccount().getName(),
-                        income.getUser().getId()
+                        income.getAccount().getId()
                 ))
                 .toList();
     }

@@ -50,7 +50,7 @@ public class ExpenseService {
                 "EXPENSE",
                 expense.getId(),
                 expense.getCategory(), // Extract category name
-                expense.getAccount(),
+                expense.getAccount().getId(),
                 expense.getAmount(),
                 expense.getDate(),
                 expense.getUser().getId()
@@ -77,7 +77,7 @@ public class ExpenseService {
                 "EXPENSE",
                 newExpense.getId(),
                 newExpense.getCategory(), // Extract category name
-                newExpense.getAccount(),
+                newExpense.getAccount().getId(),
                 newExpense.getAmount(),
                 newExpense.getDate(),
                 newExpense.getUser().getId()
@@ -85,12 +85,16 @@ public class ExpenseService {
     }
 
     public List<ExpenseResponse> getAllExpenses(){
-        return expenseRepository.findAllExpensesWithAssociations().stream()
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        User user=userRepository.findByEmail(userDetails.getUsername()).orElseThrow(()->new RuntimeException("User not found"));
+
+        return expenseRepository.findByUser(user).stream()
                 .map(expense -> new ExpenseResponse(
                         "EXPENSE",
                         expense.getId(),
                         expense.getCategory(),
-                        expense.getAccount(),
+                        expense.getAccount().getId(),
                         expense.getAmount(),
                         expense.getDate(),
                         expense.getUser().getId()
@@ -132,7 +136,7 @@ public class ExpenseService {
                         "EXPENSE",
                         expense.getId(),
                         expense.getCategory(),
-                        expense.getAccount(),
+                        expense.getAccount().getId(),
                         expense.getAmount(),
                         expense.getDate(),
                         expense.getUser().getId()

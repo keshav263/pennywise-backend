@@ -17,6 +17,18 @@ public class AccountService {
     private final AccountRepository accountRepository;
     private final UserRepository userRepository;
 
+    // Create a default "Cash" account during user registration
+    public void createDefaultCashAccount(User user) {
+        Account cashAccount = Account.builder()
+                .name("Cash")
+                .balance(0L)  // Default balance for cash account
+                .linkedPaymentModes(null)  // Assuming PaymentMode is an enum
+                .user(user)
+                .build();
+
+        accountRepository.save(cashAccount);
+    }
+
     public AccountResponse createAccount(AccountRequest accountRequest) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();

@@ -1,10 +1,13 @@
 package com.expense.expense_tracker.auth;
 
+import com.expense.expense_tracker.category.CategoryService;
 import com.expense.expense_tracker.config.JwtService;
 import com.expense.expense_tracker.user.Role;
 import com.expense.expense_tracker.user.User;
 import com.expense.expense_tracker.user.UserRepository;
+import com.expense.expense_tracker.user.account.AccountService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -21,6 +24,12 @@ public class AuthenticationService {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
 
+    @Autowired
+    private CategoryService categoryService;
+
+    @Autowired
+    private AccountService accountService;
+
     public AuthenticationResponse register(RegisterRequest request){
         if(repository.findByEmail(request.getEmail()).isPresent()){
             return AuthenticationResponse.builder().token("").message("Email is already in use").build();
@@ -28,6 +37,12 @@ public class AuthenticationService {
         var user= User.builder().firstName(request.getFirstName()).lastName((request.getLastName())).email(request.getEmail()).password(passwordEncoder.encode(request.getPassword())).role(Role.USER).build();
         repository.save(user);
         var jwtToken = jwtService.generateToken(user);
+
+        // create categories and a default cash account
+        categoryService.createDefaultCategories(user);
+
+        accountService.createDefaultCashAccount(user);
+
         return AuthenticationResponse.builder().token(jwtToken).message("Signed up successfully").build();
     }
 

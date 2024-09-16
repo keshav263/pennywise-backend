@@ -1,6 +1,7 @@
 package com.expense.expense_tracker.category;
 
 
+import com.expense.expense_tracker.contants.Type;
 import com.expense.expense_tracker.income.IncomeResponse;
 import com.expense.expense_tracker.user.User;
 import com.expense.expense_tracker.user.UserRepository;
@@ -12,13 +13,48 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Random;
 
 @Service
 @RequiredArgsConstructor
 public class CategoryService {
     private final CategoryRepository categoryRepository;
     private final UserRepository userRepository;
+
+    public void createDefaultCategories(User user) {
+        List<String> incomeCategoryNames = Arrays.asList("Salary", "Business", "Investments", "Gift", "Interest");
+        List<String> expenseCategoryNames = Arrays.asList("Groceries", "Rent", "Utilities", "Entertainment", "Transport");
+
+        // Example icon names and colors from your React Native code.
+        List<String> icons = Arrays.asList("shopping-cart", "home", "car", "plane", "food");
+        List<String> colors = Arrays.asList("#FF5733", "#33FF57", "#5733FF", "#F0A500", "#0096FF");
+
+        Random random = new Random();
+
+        // Create 5 income categories
+        for (int i = 0; i < incomeCategoryNames.size(); i++) {
+            Category category = new Category();
+            category.setName(incomeCategoryNames.get(i));
+            category.setType(Type.INCOME);
+            category.setIcon(icons.get(random.nextInt(icons.size()))); // Random icon
+            category.setColor(colors.get(random.nextInt(colors.size()))); // Random color
+            category.setUser(user); // Set the user who owns the category
+            categoryRepository.save(category);
+        }
+
+        // Create 5 expense categories
+        for (int i = 0; i < expenseCategoryNames.size(); i++) {
+            Category category = new Category();
+            category.setName(expenseCategoryNames.get(i));
+            category.setType(Type.EXPENSE);
+            category.setIcon(icons.get(random.nextInt(icons.size()))); // Random icon
+            category.setColor(colors.get(random.nextInt(colors.size()))); // Random color
+            category.setUser(user); // Set the user who owns the category
+            categoryRepository.save(category);
+        }
+    }
 
     public CategoryResponse addCategory(CategoryRequest categoryRequest){
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();

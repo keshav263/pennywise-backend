@@ -18,7 +18,7 @@ public class ExpenseResponse {
     private String type;
     private Long id;
     private Category category;
-    private Account account;
+    private Long account;
     private Long amount;
     private Date date;
     private Long userId; // Or any other field you want to include

@@ -27,16 +27,15 @@ public class Expense {
     @Column(nullable = false)
     private Long amount;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "category_id",nullable = false)
-    @JsonIgnore
     private Category category;
 
     @Column(nullable = false)
     @Temporal(TemporalType.TIMESTAMP)
     private Date date;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "account_id",nullable = false)
     @JsonIgnore
     private Account account;
