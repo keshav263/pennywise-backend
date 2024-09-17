@@ -29,6 +29,7 @@ public interface IncomeRepository extends JpaRepository<Income,Long> {
     List<Income> findAllIncomesWithAssociationsByUser(@Param("user") User user);
 
 
+    List<Income> findByAccountId(Long accountId);
 }
 
 

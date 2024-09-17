@@ -14,6 +14,6 @@ public class AccountResponse {
     private Long id;
     private String name;
     private Long balance;
-    private List<PaymentMode> linkedPaymentModes;
+    private List<String> linkedPaymentModes;
     private Long userId;
 }

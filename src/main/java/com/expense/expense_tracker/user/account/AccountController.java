@@ -1,5 +1,6 @@
 package com.expense.expense_tracker.user.account;
 
+import com.expense.expense_tracker.income.IncomeResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
@@ -28,6 +29,15 @@ public class AccountController {
         List<AccountResponse> allAccounts = accountService.getAllAccounts();
         Map<String, List<AccountResponse>> response = new HashMap<>();
         response.put("allAccounts", allAccounts);
+        return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE, "application/json").body(response);
+    }
+
+
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getAccountTransactions(@PathVariable Long id){
+        List<IncomeResponse> allIncomes = accountService.getAllTransactionsForAccount(id);
+        Map<String, List<IncomeResponse>> response = new HashMap<>();
+        response.put("allTransactions", allIncomes);
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE, "application/json").body(response);
     }
 

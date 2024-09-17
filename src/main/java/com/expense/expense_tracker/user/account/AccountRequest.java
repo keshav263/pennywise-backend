@@ -11,5 +11,5 @@ import java.util.List;
 public class AccountRequest {
     private String name;
     private Long balance;
-    private List<PaymentMode> linkedPaymentModes;
+    private List<String> linkedPaymentModes;
 }

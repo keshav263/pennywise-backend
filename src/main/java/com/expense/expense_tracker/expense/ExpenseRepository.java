@@ -31,4 +31,5 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
     @Query("SELECT e FROM Expense e JOIN FETCH e.category JOIN FETCH e.account JOIN FETCH e.user u WHERE u.id = :userId")
     List<Expense> findAllExpensesWithAssociationsByUser(@Param("userId") Long userId);
 
+    List<Expense> findByAccountId(Long accountId);
 }

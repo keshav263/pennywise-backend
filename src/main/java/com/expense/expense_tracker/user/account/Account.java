@@ -25,10 +25,8 @@ public class Account {
     @Column(nullable = false)
     private Long balance;
 
-    @ElementCollection(targetClass = PaymentMode.class)
-    @Enumerated(EnumType.STRING)
     @Column(name = "linked_payment_modes")
-    private List<PaymentMode> linkedPaymentModes;
+    private List<String> linkedPaymentModes;
 
     @ManyToOne(fetch=FetchType.LAZY)
     @JoinColumn(name = "user_id",nullable = false)
