@@ -24,6 +24,20 @@ public class UserController {
         }
     }
 
+    @PostMapping("/update-details")
+    public ResponseEntity<?> updateUserDetails(@RequestBody UserRequest userRequest) {
+        try {
+            UserResponse response = userService.updateUserDetails(userRequest);
+            if (response.getSuccess()) {
+                return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE, "application/json").body(response);
+            } else {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response.getMessage());
+            }
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to update user details: " + e.getMessage());
+        }
+    }
+
     @GetMapping("/get-details")
     public ResponseEntity<?> getUserDetails(){
         UserResponse userResponse = userService.getUserDetails();
