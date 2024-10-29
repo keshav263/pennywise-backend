@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 @Service
@@ -24,36 +25,60 @@ public class CategoryService {
     private final UserRepository userRepository;
 
     public void createDefaultCategories(User user) {
-        List<String> incomeCategoryNames = Arrays.asList("Salary", "Business", "Investments", "Gift", "Interest");
-        List<String> expenseCategoryNames = Arrays.asList("Groceries", "Rent", "Utilities", "Entertainment", "Transport");
 
-        // Example icon names and colors from your React Native code.
-        List<String> icons = Arrays.asList("shopping-cart", "home", "car", "plane", "food");
-        List<String> colors = Arrays.asList("#FF5733", "#33FF57", "#5733FF", "#F0A500", "#0096FF");
+        // Define mappings for income and expense categories with corresponding icons and colors
+        Map<String, String> incomeCategories = Map.of(
+                "Salary", "wallet",
+                "Business", "creditcard",
+                "Investments", "linechart",
+                "Gift", "gift",
+                "Interest", "bank"
+        );
 
-        Random random = new Random();
+        Map<String, String> expenseCategories = Map.of(
+                "Groceries", "shoppingcart",
+                "Rent", "home",
+                "Utilities", "bulb1",
+                "Entertainment", "videocamera",
+                "Transport", "car"
+        );
 
-        // Create 5 income categories
-        for (int i = 0; i < incomeCategoryNames.size(); i++) {
+        // Define color mappings for categories (optional if you want specific colors per category)
+        Map<String, String> categoryColors = Map.of(
+                "Salary", "#FF5733",
+                "Business", "#33FF57",
+                "Investments", "#5733FF",
+                "Gift", "#F0A500",
+                "Interest", "#0096FF",
+                "Groceries", "#FF5733",
+                "Rent", "#33FF57",
+                "Utilities", "#5733FF",
+                "Entertainment", "#F0A500",
+                "Transport", "#0096FF"
+        );
+
+        // Create income categories
+        incomeCategories.forEach((name, icon) -> {
             Category category = new Category();
-            category.setName(incomeCategoryNames.get(i));
+            category.setName(name);
             category.setType(Type.INCOME);
-            category.setIcon(icons.get(random.nextInt(icons.size()))); // Random icon
-            category.setColor(colors.get(random.nextInt(colors.size()))); // Random color
+            category.setIcon(icon); // Set the specific icon
+            category.setColor(categoryColors.get(name)); // Set the specific color
             category.setUser(user); // Set the user who owns the category
             categoryRepository.save(category);
-        }
+        });
 
-        // Create 5 expense categories
-        for (int i = 0; i < expenseCategoryNames.size(); i++) {
+        // Create expense categories
+        expenseCategories.forEach((name, icon) -> {
             Category category = new Category();
-            category.setName(expenseCategoryNames.get(i));
+            category.setName(name);
             category.setType(Type.EXPENSE);
-            category.setIcon(icons.get(random.nextInt(icons.size()))); // Random icon
-            category.setColor(colors.get(random.nextInt(colors.size()))); // Random color
+            category.setIcon(icon); // Set the specific icon
+            category.setColor(categoryColors.get(name)); // Set the specific color
             category.setUser(user); // Set the user who owns the category
             categoryRepository.save(category);
-        }
+        });
+
     }
 
     public CategoryResponse addCategory(CategoryRequest categoryRequest){
