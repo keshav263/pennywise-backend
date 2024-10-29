@@ -7,6 +7,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/v1/user")
 @RequiredArgsConstructor
@@ -15,14 +18,18 @@ public class UserController {
     private final UserService userService;
 
     @PostMapping("/upload")
-    public ResponseEntity<String> uploadDisplayPicture(@RequestParam("file") MultipartFile file){
+    public ResponseEntity<Map<String, String>> uploadDisplayPicture(@RequestParam("file") MultipartFile file) {
+        Map<String, String> response = new HashMap<>();
         try {
             String imageUrl = userService.uploadDisplayPicture(file);
-            return ResponseEntity.ok("File uploaded successfully: " + imageUrl);
+            response.put("imageUrl", imageUrl);
+            return ResponseEntity.ok(response);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to upload file: " + e.getMessage());
+            response.put("error", "Failed to upload file: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
     }
+
 
     @PostMapping("/update-details")
     public ResponseEntity<?> updateUserDetails(@RequestBody UserRequest userRequest) {
