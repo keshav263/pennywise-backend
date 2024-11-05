@@ -88,25 +88,26 @@ public class UserService {
     public String uploadDisplayPicture(MultipartFile file) throws IOException {
         // Generate a unique file name
         String fileName = UUID.randomUUID() + "_" + file.getOriginalFilename();
+        return "None";
 
         // Upload file to Google Cloud Storage
-        try (InputStream inputStream = file.getInputStream()) {
-            BlobInfo blobInfo = BlobInfo.newBuilder(
-                    bucketName,fileName
-            ).setContentType(file.getContentType()).build();
-
-            Blob blob=storage.create(blobInfo,inputStream);
-
-            String publicUrl = String.format("https://storage.googleapis.com/%s/%s", bucketName, blob.getName());
-
-
-            Authentication authentication= SecurityContextHolder.getContext().getAuthentication();
-            UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-            User user=userRepository.findByEmail(userDetails.getUsername()).orElseThrow(()->new RuntimeException("User not found"));
-            user.setDisplayPicture(publicUrl);
-            userRepository.save(user);
-
-            return publicUrl; // URL of the uploaded file
-        }
+//        try (InputStream inputStream = file.getInputStream()) {
+//            BlobInfo blobInfo = BlobInfo.newBuilder(
+//                    bucketName,fileName
+//            ).setContentType(file.getContentType()).build();
+//
+//            Blob blob=storage.create(blobInfo,inputStream);
+//
+//            String publicUrl = String.format("https://storage.googleapis.com/%s/%s", bucketName, blob.getName());
+//
+//
+//            Authentication authentication= SecurityContextHolder.getContext().getAuthentication();
+//            UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+//            User user=userRepository.findByEmail(userDetails.getUsername()).orElseThrow(()->new RuntimeException("User not found"));
+//            user.setDisplayPicture(publicUrl);
+//            userRepository.save(user);
+//
+//            return publicUrl; // URL of the uploaded file
+//        }
     }
 }

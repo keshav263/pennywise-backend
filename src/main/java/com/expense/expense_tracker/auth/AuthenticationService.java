@@ -9,9 +9,12 @@ import com.expense.expense_tracker.user.account.AccountService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -29,6 +32,79 @@ public class AuthenticationService {
 
     @Autowired
     private AccountService accountService;
+
+    @Autowired
+    private JavaMailSender mailSender;
+
+    private void sendEmail(String recipientEmail, String recipientName, String resetUrl) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setTo(recipientEmail);
+        message.setSubject("Password Reset Request");
+        message.setText("Hi " + recipientName + ",\n\n" +
+                "Please find the link below to reset your password:\n" + resetUrl + "\n\n" +
+                "If you did not request a password reset, please ignore this email.\n\n" +
+                "Regards,\n" +
+                "Pennywise");
+        mailSender.send(message);
+    }
+
+    private void sendDeletionEmail(String recipientEmail, String recipientName, String resetUrl) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setTo(recipientEmail);
+        message.setSubject("Password Reset Request");
+        message.setText("Hi " + recipientName + ",\n\n" +
+                "Please find the link below to delete your account:\n" + resetUrl + "\n\n" +
+                "Please note this action is irreversible. If you did not request a account deletion, please ignore this email.\n\n" +
+                "Regards,\n" +
+                "Pennywise");
+        mailSender.send(message);
+    }
+
+    public void deleteAccount(String token){
+        String email = jwtService.extractUsername(token);
+
+        if (email == null) {
+            throw new IllegalArgumentException("Invalid or expired token.");
+        }
+
+        User user = repository.findByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+
+        repository.delete(user);
+    }
+
+    public void generateDeleteToken(String email){
+        User user = repository.findByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+
+        var jwtToken = jwtService.generateToken(user);
+        String resetUrl = "https://www.arctiqlabs.in/pennywise/delete-account?qa=" + jwtToken;
+        sendDeletionEmail(user.getEmail(), user.getFirstName(), resetUrl);
+    }
+
+    public void generateResetToken(String email) {
+        User user = repository.findByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+
+        var jwtToken = jwtService.generateToken(user);
+        String resetUrl = "https://www.arctiqlabs.in/pennywise/forgot-password?qa=" + jwtToken;
+        sendEmail(user.getEmail(), user.getFirstName(), resetUrl);
+    }
+
+    public void resetPassword(String token, String password){
+        String email = jwtService.extractUsername(token);
+
+        if (email == null) {
+            throw new IllegalArgumentException("Invalid or expired token.");
+        }
+
+        User user = repository.findByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+
+        user.setPassword(passwordEncoder.encode(password));
+        repository.save(user);
+    }
+
 
     public AuthenticationResponse register(RegisterRequest request){
         if(repository.findByEmail(request.getEmail()).isPresent()){

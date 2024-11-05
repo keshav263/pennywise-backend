@@ -5,10 +5,7 @@ import jdk.jfr.ContentType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -16,6 +13,34 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthenticationController {
 
     private final AuthenticationService authenticationService;
+
+    @PostMapping("/request-delete")
+    public ResponseEntity<String> requestDelete(@RequestParam String email){
+        authenticationService.generateDeleteToken(email);
+        return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE, "application/json")
+                .body("Account deletion email sent if email is registered.");
+    }
+
+    @PostMapping("/delete-account")
+    public ResponseEntity<?> resetPassword(@RequestParam String token) {
+        authenticationService.deleteAccount(token);
+        return ResponseEntity.ok("Account has been successfully deleted.");
+    }
+
+
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<?> forgotPassword(@RequestParam String email) {
+        authenticationService.generateResetToken(email);
+        return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE, "application/json")
+                .body("Password reset email sent if email is registered.");
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<?> resetPassword(@RequestParam String token, @RequestParam String newPassword) {
+        authenticationService.resetPassword(token, newPassword);
+        return ResponseEntity.ok("Password has been successfully reset.");
+    }
 
     @PostMapping("/register")
     public ResponseEntity<?> register(
