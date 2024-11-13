@@ -46,7 +46,7 @@ public class UserService {
 
         User user1 = user.get();
 
-        return UserResponse.builder().success(true).message("User details fetched successfully").firstName(user1.getFirstName()).lastName(user1.getLastName()).email(user1.getEmail()).displayPicture(user1.getDisplayPicture()).build();
+        return UserResponse.builder().success(true).message("User details fetched successfully").firstName(user1.getFirstName()).lastName(user1.getLastName()).email(user1.getEmail()).emailVerified(user1.isEmailVerified()).displayPicture(user1.getDisplayPicture()).build();
     }
 
     public UserResponse updateUserDetails(UserRequest userRequest) {

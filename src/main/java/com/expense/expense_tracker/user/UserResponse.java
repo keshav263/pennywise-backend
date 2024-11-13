@@ -10,6 +10,7 @@ public class UserResponse {
     private String lastName;
     private String email;
     private String displayPicture;
+    private Boolean emailVerified;
     private Boolean success;
     private String message;
 }
