@@ -31,6 +31,7 @@ public class UserController {
     }
 
 
+
     @PostMapping("/update-details")
     public ResponseEntity<?> updateUserDetails(@RequestBody UserRequest userRequest) {
         try {

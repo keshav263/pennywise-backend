@@ -1,11 +1,17 @@
 package com.expense.expense_tracker.auth;
 
 
+import com.expense.expense_tracker.user.User;
 import jdk.jfr.ContentType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -22,24 +28,43 @@ public class AuthenticationController {
     }
 
     @PostMapping("/delete-account")
-    public ResponseEntity<?> resetPassword(@RequestParam String token) {
+    public ResponseEntity<?> deleteAccount(@RequestParam String token) {
         authenticationService.deleteAccount(token);
         return ResponseEntity.ok("Account has been successfully deleted.");
     }
 
+    @PostMapping("/verify-email")
+    public ResponseEntity<String> verifyEmail(@RequestParam("qa") String token) {
+        try {
+            authenticationService.verifyEmail(token);
+            return ResponseEntity.ok("Email verified successfully!");
+        } catch (IllegalArgumentException | UsernameNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        }
+    }
 
 
     @PostMapping("/forgot-password")
-    public ResponseEntity<?> forgotPassword(@RequestParam String email) {
+    public ResponseEntity<Map<String, String>> forgotPassword(@RequestParam String email) {
         authenticationService.generateResetToken(email);
-        return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE, "application/json")
-                .body("Password reset email sent if email is registered.");
+
+        Map<String, String> response = new HashMap<>();
+        response.put("message", "Password reset email sent if email is registered.");
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_TYPE, "application/json")
+                .body(response);
     }
 
+
     @PostMapping("/reset-password")
-    public ResponseEntity<?> resetPassword(@RequestParam String token, @RequestParam String newPassword) {
-        authenticationService.resetPassword(token, newPassword);
-        return ResponseEntity.ok("Password has been successfully reset.");
+    public ResponseEntity<?> resetPassword(@RequestBody ResetPasswordRequest request) {
+        authenticationService.resetPassword(request.getToken(), request.getPassword());
+
+        Map<String, String> response = new HashMap<>();
+        response.put("message", "Password has been successfully reset.");
+
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/register")

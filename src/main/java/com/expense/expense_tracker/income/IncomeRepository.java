@@ -30,6 +30,8 @@ public interface IncomeRepository extends JpaRepository<Income,Long> {
 
 
     List<Income> findByAccountId(Long accountId);
+
+    void deleteAllByUser(User user);
 }
 
 
