@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -30,6 +31,15 @@ public class UserController {
         }
     }
 
+    @PostMapping("/send-verify-email")
+    public ResponseEntity<?> sendVerifyEmail() {
+        try {
+            UserResponse response = userService.sendVerifyEmail();
+            return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE, "application/json").body(response);
+        } catch (IllegalArgumentException | UsernameNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        }
+    }
 
 
     @PostMapping("/update-details")

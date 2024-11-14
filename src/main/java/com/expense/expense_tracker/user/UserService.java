@@ -1,9 +1,11 @@
 package com.expense.expense_tracker.user;
 
 import com.expense.expense_tracker.config.JwtService;
+import com.expense.expense_tracker.email.EmailService;
 import com.google.auth.oauth2.ServiceAccountCredentials;
 import com.google.cloud.storage.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -15,6 +17,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Collections;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -23,13 +26,32 @@ public class UserService {
     private final UserRepository userRepository;
     private final Storage storage;
     private final JwtService jwtService;
+    private final EmailService emailService;
     private final String bucketName = "pennywise-tracker";
     private final String credentialsPath = "/users/keshav/Documents/springboot/pennywise-service-account.json";// replace with your actual bucket name
 
-    public UserService(UserRepository userRepository, JwtService jwtService) throws IOException {
+    public UserService(UserRepository userRepository, JwtService jwtService,EmailService emailService) throws IOException {
         this.userRepository = userRepository;
         this.jwtService = jwtService;
+        this.emailService = emailService;
         this.storage = StorageOptions.getDefaultInstance().getService();
+    }
+
+
+    public UserResponse sendVerifyEmail(){
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        Optional<User> user = userRepository.findByEmail(userDetails.getUsername());
+
+        var jwtToken = jwtService.generateToken(user.get());
+
+
+        String verificationUrl = "https://www.arctiqlabs.in/pennywise/verify-email?qa=" + jwtToken;
+        emailService.sendVerificationEmail(user.get().getEmail(),user.get().getFirstName(),verificationUrl);
+        return UserResponse.builder()
+                .message("Email sent successfully")
+                .success(false)
+                .build();
     }
 
     public UserResponse getUserDetails(){
