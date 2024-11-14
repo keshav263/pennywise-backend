@@ -3,6 +3,7 @@ package com.expense.expense_tracker.auth;
 import com.expense.expense_tracker.category.CategoryRepository;
 import com.expense.expense_tracker.category.CategoryService;
 import com.expense.expense_tracker.config.JwtService;
+import com.expense.expense_tracker.email.EmailService;
 import com.expense.expense_tracker.expense.ExpenseRepository;
 import com.expense.expense_tracker.income.IncomeRepository;
 import com.expense.expense_tracker.user.Role;
@@ -17,12 +18,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.AsyncResult;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.concurrent.Future;
 
 @Service
 @RequiredArgsConstructor
@@ -39,6 +44,7 @@ public class AuthenticationService {
 
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final EmailService emailService;
     private final AuthenticationManager authenticationManager;
 
     @Autowired
@@ -50,41 +56,7 @@ public class AuthenticationService {
     @Autowired
     private JavaMailSender mailSender;
 
-    private void sendEmail(String recipientEmail, String recipientName, String resetUrl) {
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setTo(recipientEmail);
-        message.setSubject("Password Reset Request");
-        message.setText("Hi " + recipientName + ",\n\n" +
-                "Please find the link below to reset your password:\n" + resetUrl + "\n\n" +
-                "If you did not request a password reset, please ignore this email.\n\n" +
-                "Regards,\n" +
-                "Pennywise");
-        mailSender.send(message);
-    }
 
-    private void sendDeletionEmail(String recipientEmail, String recipientName, String resetUrl) {
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setTo(recipientEmail);
-        message.setSubject("Account Deletion Request");
-        message.setText("Hi " + recipientName + ",\n\n" +
-                "Please find the link below to delete your account:\n" + resetUrl + "\n\n" +
-                "Please note this action is irreversible. If you did not request a account deletion, please ignore this email.\n\n" +
-                "Regards,\n" +
-                "Pennywise");
-        mailSender.send(message);
-    }
-
-    private void sendVerificationEmail(String recipientEmail, String recipientName, String verificationUrl) {
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setTo(recipientEmail);
-        message.setSubject("Email Verification Request");
-        message.setText("Hi " + recipientName + ",\n\n" +
-                "Please verify your email by clicking the link below:\n" + verificationUrl + "\n\n" +
-                "If you did not sign up for Pennywise, please ignore this email.\n\n" +
-                "Regards,\n" +
-                "Pennywise Team");
-        mailSender.send(message);
-    }
 
     public void verifyEmail(String token) {
         String email = jwtService.extractUsername(token);
@@ -125,7 +97,7 @@ public class AuthenticationService {
 
         var jwtToken = jwtService.generateToken(user);
         String resetUrl = "https://www.arctiqlabs.in/pennywise/delete-account?qa=" + jwtToken;
-        sendDeletionEmail(user.getEmail(), user.getFirstName(), resetUrl);
+        emailService.sendDeletionEmail(user.getEmail(), user.getFirstName(), resetUrl);
     }
 
     public void generateResetToken(String email) {
@@ -134,7 +106,7 @@ public class AuthenticationService {
 
         var jwtToken = jwtService.generateToken(user);
         String resetUrl = "https://www.arctiqlabs.in/pennywise/reset-password?qa=" + jwtToken;
-        sendEmail(user.getEmail(), user.getFirstName(), resetUrl);
+        emailService.sendEmail(user.getEmail(), user.getFirstName(), resetUrl);
     }
 
     public void resetPassword(String token, String password){
@@ -166,7 +138,7 @@ public class AuthenticationService {
         accountService.createDefaultCashAccount(user);
 
         String verificationUrl = "https://www.arctiqlabs.in/pennywise/verify-email?qa=" + jwtToken;
-        sendVerificationEmail(user.getEmail(), user.getFirstName(), verificationUrl);
+        emailService.sendVerificationEmail(user.getEmail(), user.getFirstName(), verificationUrl);
 
         return AuthenticationResponse.builder().token(jwtToken).message("Signed up successfully").build();
     }
@@ -192,7 +164,7 @@ public class AuthenticationService {
 
         if(!user.isEmailVerified()){
             String verificationUrl = "https://www.arctiqlabs.in/pennywise/verify-email?qa=" + jwtToken;
-            sendVerificationEmail(user.getEmail(), user.getFirstName(), verificationUrl);
+            emailService.sendVerificationEmail(user.getEmail(), user.getFirstName(), verificationUrl);
         }
 
         return AuthenticationResponse.builder().token(jwtToken).message("Logged in successfully").build();
