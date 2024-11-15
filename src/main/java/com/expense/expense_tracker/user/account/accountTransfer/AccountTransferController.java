@@ -25,10 +25,10 @@ public class AccountTransferController {
         Object response = accountTransferService.transferBalance(accountTransferRequest);
 
         if(response instanceof StandardResponse){
-            return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE,"application/json").body(response);
+            return ResponseEntity.badRequest().header(HttpHeaders.CONTENT_TYPE,"application/json").body(response);
         }
 
-        return ResponseEntity.badRequest().header(HttpHeaders.CONTENT_TYPE,"application/json").body(response);
+        return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE,"application/json").body(response);
     }
 
 
