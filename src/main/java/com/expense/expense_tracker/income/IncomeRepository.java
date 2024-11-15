@@ -31,6 +31,8 @@ public interface IncomeRepository extends JpaRepository<Income,Long> {
 
     List<Income> findByAccountId(Long accountId);
 
+    boolean existsByAccountId(Long accountId);
+
     void deleteAllByUser(User user);
 }
 

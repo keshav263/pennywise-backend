@@ -152,6 +152,14 @@ public class AccountService {
     public void deleteAccount(Long accountId) {
         Account account = accountRepository.findById(accountId)
                 .orElseThrow(() -> new RuntimeException("Account not found"));
+
+        boolean hasIncomes = incomeRepository.existsByAccountId(accountId);
+        boolean hasExpenses = expenseRepository.existsByAccountId(accountId);
+
+        if (hasIncomes || hasExpenses) {
+            throw new RuntimeException("Cannot delete account with associated transactions. Please remove related incomes and expenses first.");
+        }
+
         accountRepository.delete(account);
     }
 

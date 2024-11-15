@@ -33,5 +33,7 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
 
     List<Expense> findByAccountId(Long accountId);
 
+    boolean existsByAccountId(Long accountId);
+
     void deleteAllByUser(User user);
 }
