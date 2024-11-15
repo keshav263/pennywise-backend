@@ -21,16 +21,14 @@ public class AccountTransferController {
     }
 
     @PostMapping
-    public ResponseEntity<StandardResponse> transferAmount(@RequestBody AccountTransferRequest accountTransferRequest){
-        StandardResponse standardResponse = accountTransferService.transferBalance(accountTransferRequest);
+    public ResponseEntity<?> transferAmount(@RequestBody AccountTransferRequest accountTransferRequest){
+        Object response = accountTransferService.transferBalance(accountTransferRequest);
 
-        if(standardResponse.isSuccess()){
-            return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE,"application/json").body(standardResponse);
+        if(response instanceof StandardResponse){
+            return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE,"application/json").body(response);
         }
 
-        return ResponseEntity.badRequest().header(HttpHeaders.CONTENT_TYPE,"application/json").body(standardResponse);
-
-
+        return ResponseEntity.badRequest().header(HttpHeaders.CONTENT_TYPE,"application/json").body(response);
     }
 
 

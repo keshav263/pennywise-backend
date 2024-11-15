@@ -48,7 +48,7 @@ public class AccountTransferService {
                 .collect(Collectors.toList());
     }
 
-    public StandardResponse transferBalance(AccountTransferRequest transferRequest) {
+    public Object transferBalance(AccountTransferRequest transferRequest) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         User user = userRepository.findByEmail(userDetails.getUsername())
@@ -90,7 +90,15 @@ public class AccountTransferService {
 
         accountTransferRepository.save(transfer);
 
-        return StandardResponse.builder().message("Amount transferred successfully").success(true).build();
+        return AccountTransferResponse.builder()
+                .fromAccountId(fromAcc.getId())
+                .toAccountId(toAcc.getId())
+                .amount(transfer.getAmount())
+                .id(transfer.getId())
+                .date(transfer.getDate())
+                .notes(transfer.getNotes())
+                .build();
+
     }
 
 
