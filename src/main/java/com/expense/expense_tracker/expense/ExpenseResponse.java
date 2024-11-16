@@ -18,6 +18,7 @@ public class ExpenseResponse {
     private String type;
     private Long id;
     private Category category;
+    private String notes;
     private Long account;
     private Long amount;
     private Date date;

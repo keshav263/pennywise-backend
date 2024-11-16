@@ -38,6 +38,7 @@ public class ExpenseService {
         Expense expense= expenseRepository.save(Expense.builder()
                 .amount(expenseRequest.getAmount())
                 .date(expenseRequest.getDate())
+                .notes(expenseRequest.getNotes())
                 .category(category)
                 .account(account)
                 .user(user)
@@ -49,7 +50,8 @@ public class ExpenseService {
         return new ExpenseResponse(
                 "EXPENSE",
                 expense.getId(),
-                expense.getCategory(), // Extract category name
+                expense.getCategory(),
+                expense.getNotes(),
                 expense.getAccount().getId(),
                 expense.getAmount(),
                 expense.getDate(),
@@ -70,13 +72,15 @@ public class ExpenseService {
         expense.setDate(expenseRequest.getDate());
         expense.setCategory(category);
         expense.setAccount(newAccount);
+        expense.setNotes(expenseRequest.getNotes());
         Expense newExpense= expenseRepository.save(expense);
 
         updateAccountBalance(newAccount,newExpense.getAmount(),true);
         return new ExpenseResponse(
                 "EXPENSE",
                 newExpense.getId(),
-                newExpense.getCategory(), // Extract category name
+                newExpense.getCategory(),
+                newExpense.getNotes(),
                 newExpense.getAccount().getId(),
                 newExpense.getAmount(),
                 newExpense.getDate(),
@@ -94,6 +98,7 @@ public class ExpenseService {
                         "EXPENSE",
                         expense.getId(),
                         expense.getCategory(),
+                        expense.getNotes(),
                         expense.getAccount().getId(),
                         expense.getAmount(),
                         expense.getDate(),
@@ -136,6 +141,7 @@ public class ExpenseService {
                         "EXPENSE",
                         expense.getId(),
                         expense.getCategory(),
+                        expense.getNotes(),
                         expense.getAccount().getId(),
                         expense.getAmount(),
                         expense.getDate(),

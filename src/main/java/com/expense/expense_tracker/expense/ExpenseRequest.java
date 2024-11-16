@@ -12,5 +12,6 @@ public class ExpenseRequest {
     private Long accountId;
     private Date date;
     private Long userId;
+    private String notes;
 }
 

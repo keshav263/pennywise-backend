@@ -35,6 +35,9 @@ public class Expense {
     @Temporal(TemporalType.TIMESTAMP)
     private Date date;
 
+    @Column
+    private String notes;
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "account_id",nullable = false)
     @JsonIgnore
