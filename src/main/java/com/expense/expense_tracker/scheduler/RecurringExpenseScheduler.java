@@ -22,9 +22,9 @@ public class RecurringExpenseScheduler {
     @Autowired
     private ExpenseRepository expenseRepository; // Assuming you have a repository for regular expenses
 
-    public static final String MIDNIGHT_CRON = "0 0 0 * * ?"; // Runs at midnight every day
+    public static final String MIDNIGHT_CRON = "0 0 0 * * ?"; // Runs at 12:00 AM
 
-    @Scheduled(cron = MIDNIGHT_CRON)
+    @Scheduled(cron = MIDNIGHT_CRON, zone = "Asia/Kolkata")
     public void processRecurringExpenses() {
         Date today = new Date();
 
