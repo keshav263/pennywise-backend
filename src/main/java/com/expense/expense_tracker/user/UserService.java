@@ -143,7 +143,19 @@ public class UserService {
         String folderName = "display-pictures/";
         String fileName = folderName + UUID.randomUUID() + "_" + file.getOriginalFilename();
 
+
+
         try {
+
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+
+            // Find user in the repository by email
+            Optional<User> optionalUser = userRepository.findByEmail(userDetails.getUsername());
+
+            if (optionalUser.isEmpty()) {
+                throw new RuntimeException("User not found");
+            }
             // Verify file is received
             if (file.isEmpty()) {
                 throw new RuntimeException("File is empty");
@@ -167,6 +179,10 @@ public class UserService {
 
             // Generate public URL
             String publicUrl = String.format("https://%s.s3.%s.amazonaws.com/%s", bucketName, region, fileName);
+
+            optionalUser.get().setDisplayPicture(publicUrl);
+            userRepository.save(optionalUser.get());
+
             return publicUrl;
 
         } catch (S3Exception e) {
