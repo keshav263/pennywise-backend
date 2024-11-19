@@ -40,3 +40,13 @@ logging:
 gcp:
   bucket:
     name: pennywise-tracker
+
+
+aws:
+  s3:
+    bucketName: arctiq-pennywise
+    region: us-east-1
+  credentials:
+    accessKeyId: AKIA5G2VGFUJ5Y4ETLZR
+    secretAccessKey: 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
+
