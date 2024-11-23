@@ -2,6 +2,7 @@ package com.expense.expense_tracker.expense;
 
 import com.expense.expense_tracker.category.Category;
 import com.expense.expense_tracker.category.CategoryRepository;
+import com.expense.expense_tracker.contants.Type;
 import com.expense.expense_tracker.income.Income;
 import com.expense.expense_tracker.user.User;
 import com.expense.expense_tracker.user.UserRepository;
@@ -9,6 +10,7 @@ import com.expense.expense_tracker.user.account.Account;
 import com.expense.expense_tracker.user.account.AccountRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.math3.analysis.function.Exp;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -26,6 +28,27 @@ public class ExpenseService {
     private final UserRepository userRepository;
     private final CategoryRepository categoryRepository;
     private final AccountRepository accountRepository;
+
+
+    public List<ExpenseResponse> createBulkExpenses(List<Expense> expensesToSave){
+
+        List<Expense> expenses = expenseRepository.saveAll(expensesToSave);
+
+        System.out.println("Added bulk expenses");
+
+        return expenses.stream()
+                .map(expense -> ExpenseResponse.builder()
+                        .id(expense.getId())
+                        .type(Type.EXPENSE.toString())
+                        .notes(expense.getNotes())
+                        .account(expense.getAccount().getId())
+                        .category(expense.getCategory())
+                        .date(expense.getDate())
+                        .userId(expense.getUser().getId())
+                        .amount(expense.getAmount())
+                        .build())
+                .collect(Collectors.toList());
+    }
 
     public ExpenseResponse createExpense(ExpenseRequest expenseRequest){
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();

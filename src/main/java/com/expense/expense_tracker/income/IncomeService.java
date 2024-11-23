@@ -3,6 +3,9 @@ package com.expense.expense_tracker.income;
 
 import com.expense.expense_tracker.category.Category;
 import com.expense.expense_tracker.category.CategoryRepository;
+import com.expense.expense_tracker.contants.Type;
+import com.expense.expense_tracker.expense.Expense;
+import com.expense.expense_tracker.expense.ExpenseResponse;
 import com.expense.expense_tracker.user.User;
 import com.expense.expense_tracker.user.UserRepository;
 import com.expense.expense_tracker.user.account.Account;
@@ -16,6 +19,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -24,6 +28,25 @@ public class IncomeService {
     private final UserRepository userRepository;
     private final CategoryRepository categoryRepository;
     private final AccountRepository accountRepository;
+
+    public List<IncomeResponse> createBulkIncomes(List<Income> incomesToSave){
+
+        List<Income> incomes = incomeRepository.saveAll(incomesToSave);
+
+        System.out.println("Added bulk expenses");
+
+        return incomes.stream()
+                .map(expense -> IncomeResponse.builder()
+                        .id(expense.getId())
+                        .notes(expense.getNotes())
+                        .account(expense.getAccount().getId())
+                        .category(expense.getCategory())
+                        .date(expense.getDate())
+                        .type(Type.INCOME.toString())
+                        .amount(expense.getAmount())
+                        .build())
+                .collect(Collectors.toList());
+    }
 
     public IncomeResponse createIncome(IncomeRequest incomeRequest){
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();

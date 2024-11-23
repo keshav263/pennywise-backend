@@ -41,6 +41,10 @@ gcp:
   bucket:
     name: pennywise-tracker
 
+google:
+  gemini:
+    credentials:
+      secretKey: AIzaSyC1I7d-9FMPsxL50BY0uFdJed7DslcdA3A
 
 aws:
   s3:

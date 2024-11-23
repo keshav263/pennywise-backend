@@ -122,6 +122,10 @@ public class CategoryService {
                 .toList();
     }
 
+    public List<Category> getAll(User user){
+        return categoryRepository.findByUser(user);
+    }
+
     @Transactional
     public void deleteCategory(Long id) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
